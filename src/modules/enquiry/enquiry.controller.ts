@@ -1,5 +1,5 @@
 import type { Request, Response } from 'express';
-import { isValidObjectId, type QueryFilter } from 'mongoose';
+import { isValidObjectId, type FilterQuery } from 'mongoose';
 import type { IdParams, MessageResponse, NoParams } from '../../types/http.js';
 import { ApiError } from '../../utils/ApiError.js';
 import { asyncHandler } from '../../utils/asyncHandler.js';
@@ -81,7 +81,7 @@ export const createManualEnquiry = asyncHandler(
 export const listEnquiries = asyncHandler(
   async (req: Request<NoParams, unknown, unknown, ListEnquiriesQuery>, res: Response) => {
     const { search, status, type } = req.validatedQuery as ListEnquiriesQuery;
-    const filter: QueryFilter<IEnquiry> = {};
+    const filter: FilterQuery<IEnquiry> = {};
 
     if (status) filter.status = status;
     if (type) filter.type = type;

@@ -1,5 +1,5 @@
 import type { Request, Response } from 'express';
-import { isValidObjectId, type QueryFilter } from 'mongoose';
+import { isValidObjectId, type FilterQuery } from 'mongoose';
 import { requireUser } from '../../middleware/auth.js';
 import type { IdParams, MessageResponse, NoParams } from '../../types/http.js';
 import { ApiError } from '../../utils/ApiError.js';
@@ -38,7 +38,7 @@ async function assertRefsExist(body: Partial<CreateTaskInput>): Promise<void> {
 export const listTasks = asyncHandler(
   async (req: Request<NoParams, unknown, unknown, ListTasksQuery>, res: Response) => {
     const { status, mine } = req.validatedQuery as ListTasksQuery;
-    const filter: QueryFilter<ITask> = {};
+    const filter: FilterQuery<ITask> = {};
 
     if (status === 'open') filter.done = false;
     if (status === 'done') filter.done = true;

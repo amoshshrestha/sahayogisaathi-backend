@@ -1,5 +1,5 @@
 import type { Request, RequestHandler, Response } from 'express';
-import type { HydratedDocument, Model, QueryFilter, SortOrder } from 'mongoose';
+import type { HydratedDocument, Model, FilterQuery, SortOrder } from 'mongoose';
 import type { IdParams, MessageResponse, NoParams } from '../types/http.js';
 import { ApiError } from './ApiError.js';
 import { asyncHandler } from './asyncHandler.js';
@@ -15,7 +15,7 @@ interface CrudOptions {
 export interface CrudHandlers<T> {
   findOrThrow(id: string): Promise<HydratedDocument<T>>;
   /** GET / — every document, newest first by default. */
-  list(filter?: QueryFilter<T>): RequestHandler<NoParams>;
+  list(filter?: FilterQuery<T>): RequestHandler<NoParams>;
   /** GET /:id */
   getOne: RequestHandler<IdParams>;
   /** POST / — body already validated. */

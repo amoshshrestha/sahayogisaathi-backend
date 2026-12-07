@@ -1,5 +1,5 @@
 import type { Request, Response } from 'express';
-import { isValidObjectId, type QueryFilter } from 'mongoose';
+import { isValidObjectId, type FilterQuery } from 'mongoose';
 import { requireUser } from '../../middleware/auth.js';
 import type { IdParams, MessageResponse, NoParams } from '../../types/http.js';
 import { ApiError } from '../../utils/ApiError.js';
@@ -74,7 +74,7 @@ async function assertAnotherSuperAdminExists(exceptId: string): Promise<void> {
 export const listAdminUsers = asyncHandler(
   async (req: Request<NoParams, AdminUserDocument[], unknown, ListAdminUsersQuery>, res: Response) => {
     const { search, role } = req.validatedQuery as ListAdminUsersQuery;
-    const filter: QueryFilter<IUser> = role && role !== WEBSITE_ROLE ? { role } : { ...panelAccounts };
+    const filter: FilterQuery<IUser> = role && role !== WEBSITE_ROLE ? { role } : { ...panelAccounts };
 
     if (search) {
       const pattern = new RegExp(escapeRegex(search), 'i');
