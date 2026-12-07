@@ -1,0 +1,61 @@
+/** Editable public copy, with safe launch defaults for Sahayogi Sathi. */
+export const DEFAULT_SITE_CONTENT = {
+  general: {
+    brandName: 'Sahayogi Sathi',
+    brandTagline: 'Together, we make a difference',
+    footerText: 'A youth-led and women-led foundation working with communities to create more equal opportunities for children and families.',
+    address: 'Nepal',
+    officeAddress: 'Nepal',
+    phone: '',
+    email: '',
+    notificationEmail: '',
+    facebookUrl: '',
+    instagramUrl: '',
+    tiktokUrl: '',
+    linkedinUrl: '',
+    copyright: '© 2026 Sahayogi Sathi. All rights reserved.',
+  },
+  images: { hero: '', about: '', mission: '', cta: '', gallery: '' },
+  home: {
+    eyebrow: 'A community where everyone can thrive',
+    title: 'Small acts.\nLasting change.',
+    lead: 'We work alongside children, families and communities to make education, wellbeing and opportunity more accessible.',
+    primaryCta: 'Support our work',
+    secondaryCta: 'Explore our mission',
+    statOneValue: '2021', statOneLabel: 'Established',
+    statTwoValue: 'Community first', statTwoLabel: 'Our approach',
+    statThreeValue: 'For everyone', statThreeLabel: 'Our commitment',
+    aboutTitle: 'A helping hand, a stronger community.',
+    aboutText: 'Sahayogi Sathi is a youth-led and women-led foundation established in January 2021. We began with a simple belief: no child should lose access to education because their family is facing financial hardship. We continue to work with people and local partners to respond to the needs communities identify.',
+    missionTitle: 'Where care becomes action.',
+    missionText: 'Our work brings people together around education, health, dignity and practical support for families.',
+    impactTitle: 'Every contribution moves us forward.',
+    ctaTitle: 'Be part of the change.',
+    ctaText: 'Give your time, share your skills or support a community initiative.',
+  },
+  about: {
+    title: 'Rooted in compassion. Driven by community.',
+    intro: 'Sahayogi Sathi is a youth-led and women-led foundation established in January 2021 to support families facing economic hardship and to protect children’s access to education.',
+    storyTitle: 'Why we started',
+    storyText: 'The economic impact of COVID-19 placed many households under pressure. Parents lost jobs and income, and some children faced barriers to continuing their education. We came together to help bridge that gap and to build a community-led response.',
+    vision: 'A society where every child and family has the support and opportunity to thrive.',
+    mission: 'To connect people, resources and practical action so communities can access education, wellbeing and opportunity with dignity.',
+  },
+  mission: {
+    title: 'Our mission, in action.',
+    intro: 'We focus on practical, community-led work that responds to real needs and creates pathways to opportunity.',
+    areas: [
+      { title: 'Education access', text: 'Helping children continue learning by connecting families with support and resources.' },
+      { title: 'Health & dignity', text: 'Supporting community wellbeing through awareness, access and stigma-free conversations.' },
+      { title: 'Youth empowerment', text: 'Creating meaningful ways for young people to learn, participate and lead.' },
+      { title: 'Community resilience', text: 'Bringing neighbours and partners together to respond when families need support.' },
+    ],
+  },
+  contact: {
+    title: 'Let’s make something meaningful happen.',
+    intro: 'Have a question, an idea, or a way to work together? Send us a message and our team will get back to you.',
+    formNote: 'Your details will only be used to respond to your message.',
+  },
+};
+
+export type SiteContent = typeof DEFAULT_SITE_CONTENT;
