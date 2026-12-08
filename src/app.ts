@@ -4,6 +4,7 @@ import cors from 'cors';
 import express, { type Express } from 'express';
 import { config } from './config/env.js';
 import { errorHandler } from './middleware/errorHandler.js';
+import { UPLOADS_URL_PREFIX } from './modules/upload/upload.controller.js';
 import { router } from './routes.js';
 import { ApiError } from './utils/ApiError.js';
 
@@ -39,6 +40,25 @@ app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 app.get('/', (_req, res) => {
   res.json({ message: 'Sahayogi Sathi API running', environment: config.env });
 });
+
+/**
+ * GET /uploads/... — files saved by POST /api/upload. File names are unique, so they
+ * can be cached for good. The CSP stops an uploaded SVG from running scripts.
+ */
+app.use(
+  UPLOADS_URL_PREFIX,
+  express.static(config.uploadDir, {
+    immutable: true,
+    maxAge: '365d',
+    index: false,
+    dotfiles: 'deny',
+    setHeaders: (res) => {
+      res.setHeader('X-Content-Type-Options', 'nosniff');
+      res.setHeader('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; sandbox");
+      res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
+    },
+  }),
+);
 
 app.use('/api', router);
 

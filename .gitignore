@@ -48,3 +48,6 @@ Thumbs.db
 # Cache
 .cache/
 .npm/
+
+# Uploaded images and documents (saved by POST /api/upload)
+uploads/

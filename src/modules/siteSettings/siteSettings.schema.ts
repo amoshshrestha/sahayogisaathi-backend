@@ -11,7 +11,13 @@ const MAX_ITEMS = 50;
  *   list of strings → list of strings, list of objects → list of that object,
  *   object → object whose every field is optional (a save may send one section).
  */
+const HEX_COLOUR = /^#[0-9a-f]{6}$/i;
+
 function schemaFor(value: unknown): z.ZodType {
+  // A colour default (e.g. theme.primary) only accepts another colour.
+  if (typeof value === 'string' && HEX_COLOUR.test(value)) {
+    return z.string().trim().regex(HEX_COLOUR, { error: 'Use a colour like #173D35' });
+  }
   if (typeof value === 'string') return z.string().trim().max(MAX_TEXT);
   if (typeof value === 'boolean') return z.boolean();
   if (Array.isArray(value)) {

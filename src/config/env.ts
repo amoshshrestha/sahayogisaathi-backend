@@ -1,3 +1,5 @@
+import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import dotenv from 'dotenv';
 import type { SignOptions } from 'jsonwebtoken';
 import { z } from 'zod';
@@ -40,10 +42,8 @@ const envSchema = z.object({
   FRONTEND_WWW_URL: optionalUrl,
   ADMIN_URL: optionalUrl,
 
-  // Image uploads. POST /api/upload answers 503 until all three are set.
-  CLOUDINARY_CLOUD_NAME: optionalString,
-  CLOUDINARY_API_KEY: optionalString,
-  CLOUDINARY_API_SECRET: optionalString,
+  // Folder uploaded images and documents are saved in. Defaults to <backend>/uploads.
+  UPLOAD_DIR: optionalString,
 
   // Sender address for all emails. Emails are skipped unless it is set along with BREVO_API_KEY or EMAIL_PASS.
   EMAIL_USER: optionalString,
@@ -65,14 +65,8 @@ if (!parsed.success) {
 
 const env = parsed.data;
 
-const cloudinary =
-  env.CLOUDINARY_CLOUD_NAME && env.CLOUDINARY_API_KEY && env.CLOUDINARY_API_SECRET
-    ? Object.freeze({
-        cloudName: env.CLOUDINARY_CLOUD_NAME,
-        apiKey: env.CLOUDINARY_API_KEY,
-        apiSecret: env.CLOUDINARY_API_SECRET,
-      })
-    : null;
+/** <backend>/uploads — the same folder whether running from src/ (tsx) or dist/ (node). */
+const defaultUploadDir = fileURLToPath(new URL('../../uploads', import.meta.url));
 
 const email =
   env.EMAIL_USER && (env.BREVO_API_KEY || env.EMAIL_PASS)
@@ -92,8 +86,8 @@ export const config = Object.freeze({
   corsOrigins: Object.freeze(
     [env.FRONTEND_URL, env.FRONTEND_WWW_URL, env.ADMIN_URL].filter((url): url is string => Boolean(url)),
   ),
-  /** null when Cloudinary is not configured. */
-  cloudinary,
+  /** Absolute path of the folder uploads are written to; served at /uploads. */
+  uploadDir: resolve(env.UPLOAD_DIR ?? defaultUploadDir),
   /** null when email sending is not configured. */
   email,
 });
