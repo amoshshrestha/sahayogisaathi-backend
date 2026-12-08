@@ -8,8 +8,19 @@ import { crudHandlers } from '../../utils/crud.js';
 import { atLeastOneField, atLeastOneFieldError, optionalText, requiredString, slugInput } from '../../utils/zod.js';
 import { LegalPage } from './legalPage.model.js';
 
+/**
+ * A legal page is served at the website's top level (/privacy), so it must not
+ * take the address of a page the website already has.
+ */
+const RESERVED_SLUGS = new Set([
+  'about', 'mission', 'programs', 'events', 'gallery', 'impact', 'donate', 'volunteer', 'contact',
+  'uploads', 'images', 'api', 'admin',
+]);
+
 const fields = {
-  slug: slugInput,
+  slug: slugInput.refine((slug) => !RESERVED_SLUGS.has(slug), {
+    error: 'That web address is already used by another page on the website',
+  }),
   title: requiredString('Title'),
   content: optionalText(100_000),
   published: z.boolean(),
@@ -25,6 +36,14 @@ const pages = crudHandlers(LegalPage, {
 });
 
 export const legalPageRouter = Router();
+
+/** GET /api/legal-pages — published pages, for the website footer. */
+legalPageRouter.get(
+  '/',
+  asyncHandler(async (_req: Request, res: Response) => {
+    res.json(await LegalPage.find({ published: true }).select('slug title -_id').sort({ title: 1 }).lean());
+  }),
+);
 
 legalPageRouter.get('/admin/all', can('legalPages', 'view'), pages.list());
 legalPageRouter.post('/', can('legalPages', 'create'), validate(createLegalPageSchema), pages.create);
