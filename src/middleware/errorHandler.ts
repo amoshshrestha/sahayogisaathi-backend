@@ -57,14 +57,18 @@ function resolveError(err: unknown): { statusCode: number; message: string } {
 
 export const errorHandler: ErrorRequestHandler<Record<string, string>, ErrorBody> = (
   err: unknown,
-  _req,
+  req,
   res,
   _next,
 ) => {
   const { statusCode, message } = resolveError(err);
 
-  if (statusCode >= 500 || !config.isProduction) {
+  if (statusCode >= 500) {
+    // Unexpected failure: the stack trace is needed to debug it.
     console.error(err);
+  } else if (!config.isProduction) {
+    // Expected client error (bad token, validation, not found): one line is enough.
+    console.warn(`${req.method} ${req.originalUrl} -> ${statusCode} ${message}`);
   }
 
   res.status(statusCode).json({ message });

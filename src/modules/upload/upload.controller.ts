@@ -1,4 +1,6 @@
-import { v2 as cloudinary, type UploadApiOptions, type UploadApiResponse } from 'cloudinary';
+import { randomBytes } from 'node:crypto';
+import { mkdirSync } from 'node:fs';
+import { join } from 'node:path';
 import type { Request, Response } from 'express';
 import multer from 'multer';
 import { config } from '../../config/env.js';
@@ -6,108 +8,93 @@ import type { NoParams } from '../../types/http.js';
 import { ApiError } from '../../utils/ApiError.js';
 import { asyncHandler } from '../../utils/asyncHandler.js';
 
-const IMAGE_FOLDER = 'sahayogi-sathi';
-const DOCUMENT_FOLDER = 'sahayogi-sathi/documents';
+/** Public URL prefix the uploads folder is served under (see app.ts). */
+export const UPLOADS_URL_PREFIX = '/uploads';
+
+const IMAGE_SUBFOLDER = 'images';
+const DOCUMENT_SUBFOLDER = 'documents';
 
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 const MAX_DOCUMENT_BYTES = 15 * 1024 * 1024;
 
-const IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif']);
+/** The stored extension comes from the file type, never from the uploaded file name. */
+const IMAGE_TYPES: Record<string, string> = {
+  'image/jpeg': '.jpg',
+  'image/png': '.png',
+  'image/webp': '.webp',
+  'image/gif': '.gif',
+  'image/avif': '.avif',
+  'image/svg+xml': '.svg',
+};
+const DOCUMENT_TYPES: Record<string, string> = { 'application/pdf': '.pdf' };
 
-if (config.cloudinary) {
-  cloudinary.config({
-    cloud_name: config.cloudinary.cloudName,
-    api_key: config.cloudinary.apiKey,
-    api_secret: config.cloudinary.apiSecret,
-    secure: true,
-  });
+for (const folder of [IMAGE_SUBFOLDER, DOCUMENT_SUBFOLDER]) {
+  mkdirSync(join(config.uploadDir, folder), { recursive: true });
+}
+
+/** "School Visit.JPG" → "school-visit-1760000000000-a1b2c3.jpg". */
+export function storedFileName(originalName: string, extension: string, fallback = 'file'): string {
+  const base = originalName
+    .replace(/\.[^.]*$/, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9_-]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 60);
+  return `${base || fallback}-${Date.now()}-${randomBytes(3).toString('hex')}${extension}`;
+}
+
+function diskUpload(subfolder: string, types: Record<string, string>, maxBytes: number, field: string, error: string) {
+  return multer({
+    storage: multer.diskStorage({
+      destination: join(config.uploadDir, subfolder),
+      filename: (_req, file, callback) => callback(null, storedFileName(file.originalname, types[file.mimetype], field)),
+    }),
+    limits: { fileSize: maxBytes, files: 1 },
+    fileFilter: (_req, file, callback) => {
+      if (file.mimetype in types) {
+        callback(null, true);
+        return;
+      }
+      callback(ApiError.badRequest(error));
+    },
+  }).single(field);
 }
 
 /** POST /api/upload — field "image", one file, 5 MB. */
-export const imageUpload = multer({
-  storage: multer.memoryStorage(),
-  limits: { fileSize: MAX_IMAGE_BYTES, files: 1 },
-  fileFilter: (_req, file, callback) => {
-    if (IMAGE_TYPES.has(file.mimetype)) {
-      callback(null, true);
-      return;
-    }
-    callback(ApiError.badRequest('Only JPEG, PNG, WebP, GIF or AVIF images can be uploaded'));
-  },
-}).single('image');
+export const imageUpload = diskUpload(
+  IMAGE_SUBFOLDER,
+  IMAGE_TYPES,
+  MAX_IMAGE_BYTES,
+  'image',
+  'Only JPEG, PNG, WebP, GIF, AVIF or SVG images can be uploaded',
+);
 
 /** POST /api/upload/document — field "document", one PDF, 15 MB. */
-export const documentUpload = multer({
-  storage: multer.memoryStorage(),
-  limits: { fileSize: MAX_DOCUMENT_BYTES, files: 1 },
-  fileFilter: (_req, file, callback) => {
-    if (file.mimetype === 'application/pdf') {
-      callback(null, true);
-      return;
-    }
-    callback(ApiError.badRequest('Only PDF documents can be uploaded'));
-  },
-}).single('document');
-
-/** "Annual Report 2026.pdf" → "document-1760000000000-Annual-Report-2026". */
-function publicIdFor(originalName: string, prefix: string): string {
-  const base = originalName
-    .replace(/\.[^.]*$/, '')
-    .replace(/[^a-zA-Z0-9_-]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .slice(0, 60);
-  return `${prefix}-${Date.now()}-${base || prefix}`;
-}
-
-function uploadToCloudinary(file: Express.Multer.File, options: UploadApiOptions): Promise<UploadApiResponse> {
-  return new Promise((resolve, reject) => {
-    const stream = cloudinary.uploader.upload_stream(options, (error, result) => {
-      if (error || !result) {
-        reject(error ?? new Error('Cloudinary returned no result'));
-        return;
-      }
-      resolve(result);
-    });
-    stream.end(file.buffer);
-  });
-}
-
-function assertConfigured(): void {
-  if (!config.cloudinary) {
-    throw new ApiError(503, 'Uploads are not configured — set the CLOUDINARY_* variables on the server');
-  }
-}
+export const documentUpload = diskUpload(
+  DOCUMENT_SUBFOLDER,
+  DOCUMENT_TYPES,
+  MAX_DOCUMENT_BYTES,
+  'document',
+  'Only PDF documents can be uploaded',
+);
 
 export interface UploadResponse {
   imageUrl?: string;
   fileUrl?: string;
 }
 
-/** POST /api/upload — staff portal images (site photos, programme and gallery images). */
+/**
+ * POST /api/upload — staff portal images (logo, site photos, programme and gallery images).
+ * The file is written to the uploads folder and the response is its path, e.g.
+ * "/uploads/images/school-visit-1760000000000-a1b2c3.jpg" — that path is what gets saved in the database.
+ */
 export const uploadImage = asyncHandler(async (req: Request<NoParams>, res: Response<UploadResponse>) => {
-  assertConfigured();
   if (!req.file) throw ApiError.badRequest('Attach an image in the "image" field');
-
-  const result = await uploadToCloudinary(req.file, {
-    folder: IMAGE_FOLDER,
-    public_id: publicIdFor(req.file.originalname, 'image'),
-    resource_type: 'image',
-    fetch_format: 'auto',
-    quality: 'auto',
-  });
-  res.json({ imageUrl: result.secure_url });
+  res.status(201).json({ imageUrl: `${UPLOADS_URL_PREFIX}/${IMAGE_SUBFOLDER}/${req.file.filename}` });
 });
 
 /** POST /api/upload/document — website documents and reports. */
 export const uploadDocument = asyncHandler(async (req: Request<NoParams>, res: Response<UploadResponse>) => {
-  assertConfigured();
   if (!req.file) throw ApiError.badRequest('Attach a PDF in the "document" field');
-
-  const result = await uploadToCloudinary(req.file, {
-    folder: DOCUMENT_FOLDER,
-    // "raw" keeps the PDF byte for byte and serves it as a download.
-    public_id: `${publicIdFor(req.file.originalname, 'document')}.pdf`,
-    resource_type: 'raw',
-  });
-  res.json({ fileUrl: result.secure_url });
+  res.status(201).json({ fileUrl: `${UPLOADS_URL_PREFIX}/${DOCUMENT_SUBFOLDER}/${req.file.filename}` });
 });

@@ -1,10 +1,25 @@
 import type { Dirent } from 'node:fs';
-import { readdir } from 'node:fs/promises';
-import { extname, resolve } from 'node:path';
+/**
+ * Imports a folder of photos into the website gallery: each file is copied into
+ * the uploads folder and a gallery entry is created with its /uploads/... path.
+ *
+ *   npm run import-gallery                      # from ../sahayogisaathi/public/images/cameraroll, as drafts
+ *   npm run import-gallery -- --publish         # publish them straight away
+ *   npm run import-gallery -- --from D:/photos  # any other folder
+ *   npm run import-gallery -- --dry-run
+ */
+import { copyFile, readdir } from 'node:fs/promises';
+import { extname, join, resolve } from 'node:path';
 import { connectDB, disconnectDB } from '../config/db.js';
+import { config } from '../config/env.js';
 import { ContentEntry } from '../modules/contentEntry/contentEntry.model.js';
+import { storedFileName, UPLOADS_URL_PREFIX } from '../modules/upload/upload.controller.js';
 
-const IMAGE_DIRECTORY = resolve(process.cwd(), '../website/public/images/cameraroll');
+const fromIndex = process.argv.indexOf('--from');
+const IMAGE_DIRECTORY = resolve(
+  process.cwd(),
+  fromIndex > -1 && process.argv[fromIndex + 1] ? process.argv[fromIndex + 1] : '../sahayogisaathi/public/images/cameraroll',
+);
 const IMAGE_EXTENSIONS = new Set(['.jpg', '.jpeg', '.png', '.webp', '.gif', '.avif']);
 const dryRun = process.argv.includes('--dry-run');
 const publishOnImport = process.argv.includes('--publish');
@@ -35,7 +50,7 @@ async function main(): Promise<void> {
       entries = await readdir(IMAGE_DIRECTORY, { withFileTypes: true });
     } catch {
       throw new Error(
-        `Gallery folder not found: ${IMAGE_DIRECTORY}\nCreate website/public/images/cameraroll and put your image files there.`,
+        `Gallery folder not found: ${IMAGE_DIRECTORY}\nPass --from <folder>, or put your image files in that folder.`,
       );
     }
 
@@ -87,10 +102,12 @@ async function main(): Promise<void> {
       }
 
       const title = titleFromFilename(filename, nextOrder);
-      const image = `/images/cameraroll/${encodeURIComponent(filename)}`;
+      const storedName = storedFileName(filename, extname(filename).toLowerCase().replace('.jpeg', '.jpg'), 'photo');
+      const image = `${UPLOADS_URL_PREFIX}/images/${storedName}`;
       if (dryRun) {
         console.log(`WOULD IMPORT: ${title} → ${image}`);
       } else {
+        await copyFile(join(IMAGE_DIRECTORY, filename), join(config.uploadDir, 'images', storedName));
         await ContentEntry.create({
           kind: 'gallery',
           title,
@@ -115,7 +132,7 @@ async function main(): Promise<void> {
     if (publishOnImport) console.log(`  Existing drafts published: ${publishedExisting}`);
     if (!publishOnImport && !dryRun && imported > 0) {
       console.log('\nNew entries are drafts. Review them in Admin → Photo Gallery, then publish them when ready.');
-      console.log('To import new photos as published, run: npm run gallery:import -- --publish');
+      console.log('To import new photos as published, run: npm run import-gallery -- --publish');
     }
   } finally {
     await disconnectDB();

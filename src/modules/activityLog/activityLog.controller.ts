@@ -1,5 +1,5 @@
 import type { Request, Response } from 'express';
-import type { QueryFilter } from 'mongoose';
+import type { FilterQuery } from 'mongoose';
 import type { NoParams } from '../../types/http.js';
 import { asyncHandler } from '../../utils/asyncHandler.js';
 import { escapeRegex } from '../../utils/text.js';
@@ -22,7 +22,7 @@ export const listActivityLogs = asyncHandler(
     res: Response<ActivityLogListResponse>,
   ) => {
     const { page, limit, search, actor, resource, action, from, to } = req.validatedQuery as ListActivityLogsQuery;
-    const filter: QueryFilter<IActivityLog> = {};
+    const filter: FilterQuery<IActivityLog> = {};
 
     if (actor) filter.actor = actor;
     if (resource) filter.resource = resource;

@@ -1,6 +1,19 @@
-/** Editable public copy, with safe launch defaults for Sahayogi Sathi. */
+/**
+ * Every piece of editable text and every site photo on the public website, with
+ * the launch defaults for Sahayogi Sathi.
+ *
+ * This object is the single source of truth for the content's shape: the API
+ * validator (siteSettings.schema.ts) and the admin "Website content" form are
+ * both generated from it, so adding a field here makes it editable everywhere.
+ *
+ * Image fields hold a path: "/uploads/..." for files uploaded through the admin
+ * panel (served by this API), or "/images/..." for photos bundled with the website.
+ *
+ * Success messages may use {name} and {reference}, which the website fills in.
+ */
 export const DEFAULT_SITE_CONTENT = {
   general: {
+    logo: '/images/logo.svg',
     brandName: 'Sahayogi Sathi',
     brandTagline: 'Together, we make a difference',
     footerText: 'A youth-led and women-led foundation working with communities to create more equal opportunities for children and families.',
@@ -13,36 +26,91 @@ export const DEFAULT_SITE_CONTENT = {
     instagramUrl: '',
     tiktokUrl: '',
     linkedinUrl: '',
+    footerWorkTitle: 'Our work',
+    footerInvolvedTitle: 'Get involved',
+    footerContactTitle: 'Contact',
+    footerContactLinkText: 'Send us a message',
     copyright: '© 2026 Sahayogi Sathi. All rights reserved.',
   },
-  images: { hero: '', about: '', mission: '', cta: '', gallery: '' },
+  navigation: {
+    home: 'Home',
+    about: 'About us',
+    ourWork: 'Our work',
+    mission: 'Our mission',
+    programs: 'Programmes',
+    events: 'Events',
+    impact: 'Impact',
+    gallery: 'Gallery',
+    volunteer: 'Volunteer',
+    contact: 'Contact',
+    donate: 'Donate',
+  },
+  /**
+   * The three brand colours (#RRGGBB). The website works out every other shade
+   * (borders, hovers, shadows, darker/lighter text) from these.
+   */
+  theme: {
+    background: '#F5F3ED',
+    primary: '#173D35',
+    accent: '#C6A76A',
+  },
+  images: {
+    hero: '/images/cta.jpeg',
+    heroAlt: 'Children with new school bags outside Shree Balkalyan Basic School',
+    about: '/images/knowabout.jpg',
+    aboutAlt: 'A child from one of the communities we work with',
+  },
   home: {
-    eyebrow: 'A community where everyone can thrive',
-    title: 'Small acts.\nLasting change.',
+    eyebrow: 'Youth-led · Women-led · Nepal',
+    title: 'Keeping children in school when families face hardship.',
     lead: 'We work alongside children, families and communities to make education, wellbeing and opportunity more accessible.',
     primaryCta: 'Support our work',
-    secondaryCta: 'Explore our mission',
-    statOneValue: '2021', statOneLabel: 'Established',
-    statTwoValue: 'Community first', statTwoLabel: 'Our approach',
-    statThreeValue: 'For everyone', statThreeLabel: 'Our commitment',
-    aboutTitle: 'A helping hand, a stronger community.',
-    aboutText: 'Sahayogi Sathi is a youth-led and women-led foundation established in January 2021. We began with a simple belief: no child should lose access to education because their family is facing financial hardship. We continue to work with people and local partners to respond to the needs communities identify.',
-    missionTitle: 'Where care becomes action.',
+    secondaryCta: 'See what we do',
+    spotlightLabel: 'Current project',
+    statOneValue: '2021',
+    statOneLabel: 'Founded in January',
+    statTwoValue: 'Community first',
+    statTwoLabel: 'Our approach',
+    statThreeValue: 'For everyone',
+    statThreeLabel: 'Our commitment',
+    programmesEyebrow: 'Programmes',
+    missionTitle: 'School hygiene, menstrual dignity and learning support.',
     missionText: 'Our work brings people together around education, health, dignity and practical support for families.',
-    impactTitle: 'Every contribution moves us forward.',
-    ctaTitle: 'Be part of the change.',
-    ctaText: 'Give your time, share your skills or support a community initiative.',
+    programmesLinkText: 'All programmes',
+    aboutEyebrow: 'Who we are',
+    aboutTitle: 'Started during COVID to bridge a school gap.',
+    aboutText: 'Sahayogi Sathi is a youth-led and women-led foundation established in January 2021. We began with a simple belief: no child should lose access to education because their family is facing financial hardship. We continue to work with people and local partners to respond to the needs communities identify.',
+    aboutLinkText: 'Read our story',
+    eventsEyebrow: 'Events',
+    eventsTitle: 'Upcoming and recent gatherings.',
+    eventsLinkText: 'All events',
+    impactEyebrow: 'Impact',
+    impactTitle: 'What your support has made possible.',
+    impactLinkText: 'All impact stories',
+    galleryEyebrow: 'Gallery',
+    galleryTitle: 'Recent photos from the field.',
+    galleryLinkText: 'Open the gallery',
+    ctaTitle: 'Give a weekend, or fund a school project.',
+    ctaText: 'Volunteer at an event, share a skill, or pledge support for a community initiative.',
+    ctaPrimary: 'Pledge support',
+    ctaSecondary: 'Volunteer with us',
   },
   about: {
-    title: 'Rooted in compassion. Driven by community.',
+    eyebrow: 'About us',
+    title: 'Founded in 2021 to keep children learning through COVID.',
     intro: 'Sahayogi Sathi is a youth-led and women-led foundation established in January 2021 to support families facing economic hardship and to protect children’s access to education.',
+    storyEyebrow: 'Our story',
     storyTitle: 'Why we started',
     storyText: 'The economic impact of COVID-19 placed many households under pressure. Parents lost jobs and income, and some children faced barriers to continuing their education. We came together to help bridge that gap and to build a community-led response.',
+    visionLabel: 'Our vision',
     vision: 'A society where every child and family has the support and opportunity to thrive.',
+    missionEyebrow: 'Our mission',
+    missionTitle: 'Opportunity should never depend on circumstance.',
     mission: 'To connect people, resources and practical action so communities can access education, wellbeing and opportunity with dignity.',
   },
   mission: {
-    title: 'Our mission, in action.',
+    eyebrow: 'Our mission',
+    title: 'Four areas where we focus our support.',
     intro: 'We focus on practical, community-led work that responds to real needs and creates pathways to opportunity.',
     areas: [
       { title: 'Education access', text: 'Helping children continue learning by connecting families with support and resources.' },
@@ -51,10 +119,83 @@ export const DEFAULT_SITE_CONTENT = {
       { title: 'Community resilience', text: 'Bringing neighbours and partners together to respond when families need support.' },
     ],
   },
+  work: {
+    programs: {
+      eyebrow: 'Programmes',
+      title: 'Our programmes in schools and communities.',
+      lead: 'Explore the areas where we work with communities to create opportunities and respond to everyday needs.',
+      emptyText: 'New updates will be shared here soon.',
+    },
+    events: {
+      eyebrow: 'Events',
+      title: 'Upcoming events and past gatherings.',
+      lead: 'See what is happening across our community and find a way to take part.',
+      emptyText: 'New events will be shared here soon.',
+    },
+    impact: {
+      eyebrow: 'Impact',
+      title: 'Results and stories from our work.',
+      lead: 'Updates that show what happens when people, ideas and resources come together.',
+      emptyText: 'We are gathering stories and updates from our work. Check back soon.',
+    },
+  },
+  gallery: {
+    eyebrow: 'Gallery',
+    title: 'Photos from our projects and events.',
+    lead: 'The people, partnerships and everyday moments behind our work.',
+    emptyText: 'Photos from our projects will appear here soon.',
+  },
+  volunteer: {
+    eyebrow: 'Volunteer',
+    title: 'Volunteer your time at events, schools and outreach.',
+    lead: 'Tell us how you would like to get involved and we’ll find a fit.',
+    heading: 'There is a place for you here.',
+    text: 'Whether you have a few hours, a practical skill or a fresh idea, we would love to learn more about how you can contribute.',
+    highlights: [
+      { title: 'Work with a community', text: 'Meet people who care about creating positive change.' },
+      { title: 'Learn by doing', text: 'Build experience while supporting meaningful work.' },
+      { title: 'Make your time count', text: 'Contribute in ways that fit your interests and availability.' },
+    ],
+    formTitle: 'Volunteer application',
+    formIntro: 'Share a few details and we’ll be in touch.',
+    interests: [
+      'Community activities',
+      'Education support',
+      'Health & dignity',
+      'Events & outreach',
+      'Communications & design',
+      'Fundraising & partnerships',
+    ],
+    availabilityPlaceholder: 'Weekends, evenings, flexible…',
+    submitLabel: 'Send application',
+    successMessage: 'Thank you for stepping forward, {name}. Your application reference is {reference}.',
+  },
+  donate: {
+    eyebrow: 'Donate',
+    title: 'Pledge support for a school or community project.',
+    lead: 'Share your pledge and our team will contact you to coordinate the next steps.',
+    heading: 'Support people, not just projects.',
+    text: 'Choose an amount to pledge. Our team will contact you to confirm the contribution and the most suitable way to complete it.',
+    noticeTitle: 'Pledge only, no online payment',
+    noticeText: 'This form records your pledge. We follow up personally to complete it.',
+    formTitle: 'Make a donation pledge',
+    formIntro: 'All amounts are in Nepalese rupees (NPR).',
+    amounts: ['500', '1000', '2500', '5000'],
+    purposes: ['General support', 'Education support', 'Health & dignity', 'Youth empowerment', 'Community relief'],
+    successMessage: 'Thank you, {name}. Our team will contact you with the next steps. Reference: {reference}.',
+  },
   contact: {
-    title: 'Let’s make something meaningful happen.',
-    intro: 'Have a question, an idea, or a way to work together? Send us a message and our team will get back to you.',
+    eyebrow: 'Contact',
+    title: 'Ask a question, propose a partnership, or say hello.',
+    intro: 'Send us a message and our team will get back to you.',
+    detailsText: 'We welcome questions, ideas, partnerships and conversations about how to support our community.',
+    findUsLabel: 'Find us',
+    emailLabel: 'Email',
+    phoneLabel: 'Call',
+    formTitle: 'Send a message',
+    formIntro: 'We usually reply within a few days.',
     formNote: 'Your details will only be used to respond to your message.',
+    successMessage: 'Thanks, {name}. Your message was received. Reference: {reference}.',
   },
 };
 
