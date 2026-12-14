@@ -14,6 +14,7 @@ const allowedOrigins = new Set([
   'http://localhost:5173',
   'http://localhost:5174',
   'https://www.sahayogisaathi.org',
+  'https://sahayogisaathi.org',
   'https://admin.sahayogisaathi.org',
   ...config.corsOrigins,
 ]);
