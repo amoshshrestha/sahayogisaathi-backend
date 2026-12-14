@@ -15,6 +15,10 @@ const allowedOrigins = new Set([
   'http://localhost:5174',
   'http://localhost:5175',
   'http://localhost:5176',
+  'http://192.168.1.69:5173',
+    'http://192.168.1.69:5174',
+    'http://192.168.1.69:5175',
+    'http://192.168.1.69:5176',
   ...config.corsOrigins,
 ]);
 
